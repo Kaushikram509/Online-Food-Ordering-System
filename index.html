@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieExpress - Premium Online Ordering Platform</title>
+    <!-- Tailwind CSS Play CDN for ultra-fast utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for standard vector icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Premium visual effects */
+        .glow-hover:hover {
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4);
+            transform: translateY(-2px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+
+    <!-- ==========================================
+       DEMO CONTROLLER BAR (EXCELLENT FOR VIVA EXAMS!)
+       ========================================== -->
+    <div
+        class="bg-gradient-to-r from-red-600 to-amber-600 text-white py-2 px-4 text-xs font-semibold flex flex-wrap justify-between items-center shadow-md">
+        <div class="flex items-center gap-2 mb-1 sm:mb-0">
+            <span class="bg-white text-red-600 px-2 py-0.5 rounded-full text-[10px] uppercase font-black">Project Demo
+                Tool</span>
+            <span>Simulate restaurant status updates and track the reactivity dynamically!</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-white/80 font-normal">Active Order:</span>
+            <select id="demo-order-select"
+                class="bg-black/30 border border-white/20 text-white rounded px-2 py-0.5 text-xs focus:outline-none">
+                <option value="" class="text-slate-800">No active orders</option>
+            </select>
+            <button onclick="simulateOrderState('Preparing')"
+                class="bg-amber-500 hover:bg-amber-400 px-2 py-0.5 rounded transition">Set Prep</button>
+            <button onclick="simulateOrderState('Out for Delivery')"
+                class="bg-blue-500 hover:bg-blue-400 px-2 py-0.5 rounded transition">Set Delivery</button>
+            <button onclick="simulateOrderState('Delivered')"
+                class="bg-emerald-500 hover:bg-emerald-400 px-2 py-0.5 rounded transition">Set Done</button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       HEADER & NAVIGATION BAR
+       ========================================== -->
+    <header
+        class="bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 sticky top-0 z-40 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+                <div
+                    class="w-10 h-10 bg-brand-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-pizza-slice text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-tight leading-none text-slate-900 dark:text-white">
+                        FOODIE<span class="text-brand-500">EXPRESS</span></h1>
+                    <span class="text-[10px] tracking-widest uppercase text-slate-400 font-bold">Smart Ordering
+                        System</span>
+                </div>
+            </div>
+
+            <!-- Center Navs -->
+            <nav class="hidden md:flex items-center gap-6 font-medium text-sm text-slate-600 dark:text-slate-300">
+                <button onclick="switchTab('home')"
+                    class="hover:text-brand-500 transition py-2 border-b-2 border-transparent" id="nav-home">Explore
+                    Menu</button>
+                <button onclick="switchTab('tracker')"
+                    class="hover:text-brand-500 transition py-2 border-b-2 border-transparent" id="nav-tracker">Track My
+                    Order</button>
+                <button onclick="switchTab('developer')"
+                    class="hover:text-brand-500 transition py-2 border-b-2 border-transparent"
+                    id="nav-developer">Project Info</button>
+            </nav>
+
+            <!-- Right Utility Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Theme Toggle -->
+                <button onclick="toggleDarkMode()"
+                    class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Toggle Theme">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg text-slate-500 dark:text-slate-400"></i>
+                </button>
+
+                <!-- Dynamic Cart Action -->
+                <button onclick="toggleCartDrawer()"
+                    class="relative p-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl shadow-md shadow-brand-500/10 flex items-center gap-2 transition glow-hover">
+                    <i class="fa-solid fa-shopping-basket"></i>
+                    <span class="text-xs font-bold" id="cart-btn-total">Rs.0.00</span>
+                    <span
+                        class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-[10px] font-black flex items-center justify-center border-2 border-white dark:border-slate-800"
+                        id="cart-badge">0</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ==========================================
+       MAIN VIEW CONTAINER (TAB SWITCHER ENGINE)
+       ========================================== -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Toast Notifications (Avoids browser alerts) -->
+        <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-md pointer-events-none">
+        </div>
+
+        <!-- ==========================================
+         VIEW 1: HOME PAGE (MENU + HERO)
+         ========================================== -->
+        <div id="view-home" class="space-y-8">
+
+            <!-- Premium Hero & Promo Banner -->
+            <div
+                class="relative bg-gradient-to-r from-slate-900 to-amber-950 text-white rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-12 flex flex-col md:flex-row items-center gap-8">
+                <div
+                    class="absolute inset-0 opacity-10 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px]">
+                </div>
+
+                <div class="space-y-4 flex-grow z-10">
+                    <span
+                        class="bg-brand-500/20 text-brand-100 border border-brand-500/30 px-3 py-1 rounded-full text-xs font-bold inline-block">🎉
+                        4th Year Innovative Project</span>
+                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">Hot, Gourmet Foods
+                        <br>Delivered in <span class="text-brand-500">Record Time.</span></h2>
+                    <p class="text-slate-300 text-sm max-w-lg">Experience smart food delivery with integrated voice
+                        controls, intelligent context chatbot, and seamless checkout pipelines.</p>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <span
+                            class="bg-white/10 px-3 py-1 rounded-lg text-xs flex items-center gap-1.5 font-semibold text-slate-100"><i
+                                class="fa-solid fa-microphone text-brand-500"></i> Voice Search Ready</span>
+                        <span
+                            class="bg-white/10 px-3 py-1 rounded-lg text-xs flex items-center gap-1.5 font-semibold text-slate-100"><i
+                                class="fa-solid fa-robot text-brand-500"></i> AI Chat Assistant</span>
+                        <span
+                            class="bg-white/10 px-3 py-1 rounded-lg text-xs flex items-center gap-1.5 font-semibold text-slate-100"><i
+                                class="fa-solid fa-route text-brand-500"></i> Live Sim Tracking</span>
+                    </div>
+                </div>
+
+                <!-- Hero Graphic -->
+                <div class="w-48 sm:w-64 h-48 sm:h-64 relative shrink-0 z-10 hidden sm:block">
+                    <div class="absolute inset-0 bg-brand-500 rounded-full filter blur-2xl opacity-20 animate-pulse">
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80"
+                        alt="Special Dish"
+                        class="w-full h-full object-cover rounded-full border-4 border-white/10 shadow-2xl">
+                </div>
+            </div>
+
+            <!-- Dynamic Filters & Search Panel -->
+            <div
+                class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col md:flex-row items-center gap-4">
+
+                <!-- Smart Search with Voice Control Core -->
+                <div class="relative w-full md:w-96 flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 text-slate-400"></i>
+                    <input type="text" id="search-input" onkeyup="filterMenu()" placeholder="Search dishes, snacks..."
+                        class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+
+                    <!-- VOICE TRIGGER BUTTON -->
+                    <button onclick="startVoiceSearch()" id="voice-btn"
+                        class="absolute right-3 p-2 text-slate-400 hover:text-brand-500 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center"
+                        title="Voice Search Assistance">
+                        <i class="fa-solid fa-microphone text-base" id="voice-icon"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Filters -->
+                <div class="flex flex-wrap gap-2 w-full md:w-auto overflow-x-auto justify-start md:ml-auto">
+                    <button onclick="setCategoryFilter('all')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white transition">All
+                        Items</button>
+                    <button onclick="setCategoryFilter('burgers')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Burgers</button>
+                    <button onclick="setCategoryFilter('pizzas')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Pizzas</button>
+                    <button onclick="setCategoryFilter('sides')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Sides
+                        & Appetizers</button>
+                    <button onclick="setCategoryFilter('drinks')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Drinks</button>
+                    <button onclick="setCategoryFilter('desserts')"
+                        class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Desserts</button>
+                </div>
+            </div>
+
+            <!-- Menu Grid Render System -->
+            <div>
+                <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-amber-500"></i> Freshly Prepared Hot Eats
+                </h3>
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Populated programmatically through backend array data -->
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-2 text-brand-500"></i>
+                        <p>Initializing delicious menu catalog...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==========================================
+         VIEW 2: REAL-TIME TRACKING PROGRESS
+         ========================================== -->
+        <div id="view-tracker" class="space-y-8 hidden">
+            <div
+                class="max-w-3xl mx-auto bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 dark:border-slate-700">
+
+                <!-- Search active order status bar -->
+                <div class="text-center space-y-2 mb-8">
+                    <h2 class="text-2xl font-black tracking-tight">Active Delivery Tracker</h2>
+                    <p class="text-xs text-slate-400 max-w-sm mx-auto">Check the progress, status, and estimated
+                        drop-off schedules of your hot gourmet meals.</p>
+                    <div class="flex gap-2 max-w-md mx-auto pt-4">
+                        <input type="text" id="tracker-search-id" placeholder="Enter Order ID (e.g. ORD-123456)"
+                            class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm text-center font-bold">
+                        <button onclick="trackOrderInput()"
+                            class="bg-brand-500 hover:bg-brand-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">Find</button>
+                    </div>
+                </div>
+
+                <div id="tracker-empty-state" class="text-center py-8 text-slate-400">
+                    <i class="fa-solid fa-route text-5xl mb-3 text-slate-300"></i>
+                    <p class="text-sm font-semibold">No order active or specified yet</p>
+                    <p class="text-[11px]">Submit an order via the cart or search an active ID to test status trackers.
+                    </p>
+                </div>
+
+                <!-- Dynamic Tracking Core Card (Hidden initially) -->
+                <div id="tracker-card" class="hidden space-y-8">
+
+                    <div
+                        class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50 dark:bg-slate-900 p-4 rounded-2xl gap-4">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Tracking Code</p>
+                            <h4 class="text-lg font-black text-brand-500" id="tracking-order-id">ORD-000000</h4>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Estimated Delivery Time</p>
+                            <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock text-brand-500"></i> <span
+                                    id="tracking-eta">Calculating...</span>
+                            </h4>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Status Visuals -->
+                    <div class="relative py-4">
+                        <!-- Line Background -->
+                        <div
+                            class="absolute left-4 top-0 bottom-0 w-1 bg-slate-200 dark:bg-slate-700 sm:left-0 sm:right-0 sm:top-1/2 sm:bottom-auto sm:h-1 sm:-translate-y-1/2 rounded-full">
+                        </div>
+                        <!-- Progress Line Indicator Fill -->
+                        <div id="tracking-bar"
+                            class="absolute left-4 top-0 w-1 bg-brand-500 sm:left-0 sm:top-1/2 sm:bottom-auto sm:h-1 sm:-translate-y-1/2 transition-all duration-700"
+                            style="height: 0%; width: 0%;"></div>
+
+                        <!-- Steps -->
+                        <div
+                            class="relative z-10 flex flex-col sm:flex-row justify-between gap-8 sm:gap-0 pl-10 sm:pl-0">
+
+                            <!-- Step 1: Placed -->
+                            <div class="flex items-center sm:flex-col sm:text-center group" id="step-placed">
+                                <div class="absolute sm:relative -left-10 sm:left-auto w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center font-bold text-xs border-4 border-white dark:border-slate-800 transition-all shadow-md"
+                                    id="step-placed-dot">
+                                    <i class="fa-solid fa-receipt text-xs"></i>
+                                </div>
+                                <div class="sm:mt-2">
+                                    <p class="text-xs font-black">Placed</p>
+                                    <p class="text-[10px] text-slate-400">Order Placed</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Preparing -->
+                            <div class="flex items-center sm:flex-col sm:text-center group" id="step-preparing">
+                                <div class="absolute sm:relative -left-10 sm:left-auto w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center font-bold text-xs border-4 border-white dark:border-slate-800 transition-all shadow-md"
+                                    id="step-preparing-dot">
+                                    <i class="fa-solid fa-fire-burner text-xs"></i>
+                                </div>
+                                <div class="sm:mt-2">
+                                    <p class="text-xs font-black">Preparing</p>
+                                    <p class="text-[10px] text-slate-400">Cooking Meal</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Transit -->
+                            <div class="flex items-center sm:flex-col sm:text-center group" id="step-transit">
+                                <div class="absolute sm:relative -left-10 sm:left-auto w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center font-bold text-xs border-4 border-white dark:border-slate-800 transition-all shadow-md"
+                                    id="step-transit-dot">
+                                    <i class="fa-solid fa-motorcycle text-xs"></i>
+                                </div>
+                                <div class="sm:mt-2">
+                                    <p class="text-xs font-black">In Transit</p>
+                                    <p class="text-[10px] text-slate-400">Out for Delivery</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Delivered -->
+                            <div class="flex items-center sm:flex-col sm:text-center group" id="step-delivered">
+                                <div class="absolute sm:relative -left-10 sm:left-auto w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center font-bold text-xs border-4 border-white dark:border-slate-800 transition-all shadow-md"
+                                    id="step-delivered-dot">
+                                    <i class="fa-solid fa-house-chimney-check text-xs"></i>
+                                </div>
+                                <div class="sm:mt-2">
+                                    <p class="text-xs font-black">Delivered</p>
+                                    <p class="text-[10px] text-slate-400">Enjoy your Food</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Active Receipt -->
+                    <div class="border-t border-slate-100 dark:border-slate-700 pt-6 space-y-4">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wide">Summary receipt</h4>
+                        <div id="tracking-items-list" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <!-- Render items dynamically -->
+                        </div>
+
+                        <div
+                            class="flex justify-between items-center bg-slate-50 dark:bg-slate-900 p-4 rounded-xl font-bold">
+                            <span>Grand Total</span>
+                            <span id="tracking-grand-total" class="text-lg text-brand-500">Rs.0.00</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==========================================
+         VIEW 3: DEVS PROJECT SYNOPSIS
+         ========================================== -->
+        <div id="view-developer" class="space-y-8 hidden">
+            <div
+                class="max-w-4xl mx-auto bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 dark:border-slate-700 space-y-8">
+
+                <div class="border-b border-slate-100 dark:border-slate-700 pb-6">
+                    <h2 class="text-3xl font-black text-slate-900 dark:text-white">Online Food Ordering System</h2>
+                    <p class="text-sm text-brand-500 font-bold">4th-Year Engineering Major Capstone Project Portfolio
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300">Project Specifications</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">This project implements a
+                            fully dynamic single-page modern layout that integrates both administrative capabilities and
+                            custom interactive elements into a simple setup. Built using Python, HTML, Tailwind and
+                            Javascript, it has been optimized specifically for viva presentation scenarios where direct
+                            demonstration of transaction loops is desired.</p>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg text-xs">
+                                <span class="font-bold text-slate-500">Backend System</span>
+                                <span class="font-mono text-brand-600">Python 3 + Flask (MVC Core Pattern)</span>
+                            </div>
+                            <div class="flex justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg text-xs">
+                                <span class="font-bold text-slate-500">Frontend Stack</span>
+                                <span class="font-mono text-brand-600">HTML5, Tailwind CSS, Native JS</span>
+                            </div>
+                            <div class="flex justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg text-xs">
+                                <span class="font-bold text-slate-500">Storage Core</span>
+                                <span class="font-mono text-brand-600">In-Memory Application Dict Engine</span>
+                            </div>
+                            <div class="flex justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg text-xs">
+                                <span class="font-bold text-slate-500">Extra APIs Integrated</span>
+                                <span class="font-mono text-brand-600">HTML WebSpeechRecognition, Polling APIs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300">Feature Highlight Guide</h3>
+
+                        <div class="space-y-3">
+                            <div class="flex gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-microphone text-xs"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black">Browser Native Speech Assistance</h4>
+                                    <p class="text-[11px] text-slate-400">Utilizes the browser's audio capture library
+                                        so users can search with spoken commands. Click the microphone inside the search
+                                        bar, say "pizza", and the menu dynamically filters!</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-robot text-xs"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black">Context-Aware Chat Assistant</h4>
+                                    <p class="text-[11px] text-slate-400">Our custom Flask chatbot handles
+                                        conversational FAQs, suggests foods, and even parses messages for order IDs to
+                                        instantly display live tracker statuses.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-sliders text-xs"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black">Dual-Role Demo Bar</h4>
+                                    <p class="text-[11px] text-slate-400">The persistent red header at the top acts as a
+                                        restaurant controller, allowing examiners to alter live delivery states and
+                                        instantly observe reactive changes on the client panel.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+       PERSISTENT FLOATING SIDEBAR DRAWER: CART
+       ========================================== -->
+    <div id="cart-drawer"
+        class="fixed inset-y-0 right-0 w-full sm:w-[450px] bg-white dark:bg-slate-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-100 dark:border-slate-700">
+
+        <!-- Cart Header -->
+        <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shopping-basket text-brand-500 text-lg"></i>
+                <h3 class="text-lg font-black">My Cart</h3>
+            </div>
+            <button onclick="toggleCartDrawer()"
+                class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Cart items container -->
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-4 custom-scrollbar">
+            <!-- Empty State -->
+            <div class="text-center py-20 text-slate-400 space-y-2">
+                <i class="fa-solid fa-basket-shopping text-6xl text-slate-200 dark:text-slate-700"></i>
+                <p class="font-bold text-sm">Your basket is feeling empty</p>
+                <p class="text-xs text-slate-400">Browse dishes on the menu grid to fill it with delicious treats!</p>
+            </div>
+        </div>
+
+        <!-- Promo / Checkout Form block inside drawer -->
+        <div class="p-6 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 space-y-4">
+
+            <!-- Promo Validator Block -->
+            <div class="flex gap-2">
+                <input type="text" id="promo-input" placeholder="Promo Code (e.g. FOODIE20)"
+                    class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-500 uppercase font-bold">
+                <button onclick="applyPromoCode()"
+                    class="bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition">Apply</button>
+            </div>
+
+            <!-- Price Breakdowns -->
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Subtotal</span>
+                    <span id="cart-subtotal">Rs.0.00</span>
+                </div>
+                <div class="flex justify-between text-emerald-500" id="promo-discount-row" style="display: none;">
+                    <span>Discount Applied</span>
+                    <span id="cart-discount">-Rs.0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Delivery Charge</span>
+                    <span id="cart-delivery">Rs.4.00</span>
+                </div>
+                <div
+                    class="flex justify-between text-base font-black border-t border-slate-200 dark:border-slate-700 pt-2 text-slate-900 dark:text-white">
+                    <span>Total Order Price</span>
+                    <span id="cart-total">Rs.0.00</span>
+                </div>
+            </div>
+
+            <!-- Action -->
+            <button id="checkout-trigger-btn" onclick="openCheckoutModal()"
+                class="w-full bg-brand-500 hover:bg-brand-600 disabled:opacity-50 disabled:pointer-events-none text-white py-3.5 rounded-xl font-bold text-sm transition glow-hover flex items-center justify-center gap-2"
+                disabled>
+                Proceed to Checkout <i class="fa-solid fa-arrow-right-long"></i>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Cart Background Overlay Backdrop -->
+    <div id="cart-overlay" onclick="toggleCartDrawer()"
+        class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity duration-300"></div>
+
+    <!-- ==========================================
+       CHECKOUT & DETAILS MODAL
+       ========================================== -->
+    <div id="checkout-modal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div
+            class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-700 animate-[fadeIn_0.2s_ease-out]">
+
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="text-lg font-black flex items-center gap-2"><i
+                        class="fa-solid fa-address-card text-brand-500"></i> Delivery & Payment</h3>
+                <button onclick="closeCheckoutModal()"
+                    class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="checkout-form" onsubmit="submitNewOrder(event)" class="p-6 space-y-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block">Full Name</label>
+                    <input type="text" id="cust-name" required placeholder="John Doe"
+                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block">Mobile Number</label>
+                    <input type="tel" id="cust-phone" required placeholder="+1 (555) 019-2834"
+                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block">Delivery Drop-Off
+                        Address</label>
+                    <textarea id="cust-address" required rows="2" placeholder="Street Name, Apt, Suite, City..."
+                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block">Payment Method Selection</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label
+                            class="border-2 border-brand-500 bg-brand-500/5 p-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer text-xs font-bold"
+                            id="pay-cod-label">
+                            <input type="radio" name="payment" value="Cash on Delivery" checked
+                                onchange="togglePaymentSelection()" class="accent-brand-500"> Cash on Delivery
+                        </label>
+                        <label
+                            class="border-2 border-slate-200 dark:border-slate-700 p-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer text-xs font-bold"
+                            id="pay-card-label">
+                            <input type="radio" name="payment" value="Simulated Card Payment"
+                                onchange="togglePaymentSelection()" class="accent-brand-500"> Card Payment
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Simulated Card details (Visible only when Card Payment is selected) -->
+                <div id="card-fields"
+                    class="hidden grid grid-cols-2 gap-3 p-3.5 bg-slate-50 dark:bg-slate-900 rounded-2xl">
+                    <input type="text" placeholder="Card Number"
+                        class="col-span-2 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none">
+                    <input type="text" placeholder="MM/YY"
+                        class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none">
+                    <input type="password" placeholder="CVV"
+                        class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none">
+                </div>
+
+                <!-- Checkout Action Button -->
+                <button type="submit"
+                    class="w-full bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-bold text-sm transition mt-2 flex items-center justify-center gap-2">
+                    Place Secure Order <i class="fa-solid fa-lock text-xs"></i>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+       FLOATING INTERACTIVE CHATBOT (AI FLAVOR)
+       ========================================== -->
+    <div id="chatbot-panel" class="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+
+        <!-- Chat Window Card -->
+        <div id="chatbot-window"
+            class="hidden w-[350px] sm:w-[380px] h-[450px] bg-white dark:bg-slate-800 shadow-2xl rounded-2xl flex flex-col overflow-hidden mb-4 border border-slate-100 dark:border-slate-700 animate-[fadeIn_0.2s_ease-out]">
+
+            <!-- Top banner -->
+            <div class="bg-brand-500 text-white p-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black">Foodie Smart Bot</h4>
+                        <span class="text-[9px] text-white/80 font-bold uppercase tracking-wider">Interactive
+                            Assistant</span>
+                    </div>
+                </div>
+                <button onclick="toggleChatWindow()" class="text-white/80 hover:text-white"><i
+                        class="fa-solid fa-chevron-down"></i></button>
+            </div>
+
+            <!-- Chat conversations log -->
+            <div id="chatbot-messages" class="flex-grow overflow-y-auto p-4 space-y-3 text-xs custom-scrollbar">
+
+                <!-- Welcome prompt from bot -->
+                <div class="flex gap-2 items-start">
+                    <div
+                        class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-robot text-[10px]"></i>
+                    </div>
+                    <div
+                        class="bg-slate-100 dark:bg-slate-700 p-2.5 rounded-2xl rounded-tl-none max-w-[80%] leading-relaxed text-slate-800 dark:text-slate-100">
+                        <p>Hey there! I am your Foodie Assistant. 🍟 Ask me questions about today's menu, coupons, or
+                            order updates!</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom entry form with voice recognition button inside chat -->
+            <form id="chatbot-form" onsubmit="submitChatMessage(event)"
+                class="p-3 border-t border-slate-100 dark:border-slate-700 flex gap-2 bg-slate-50 dark:bg-slate-900">
+                <input type="text" id="chat-input" placeholder="Type a message or track an order..."
+                    class="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500">
+                <button type="submit"
+                    class="bg-brand-500 text-white w-9 h-9 shrink-0 rounded-xl flex items-center justify-center hover:bg-brand-600 transition shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+
+        </div>
+
+        <!-- Toggle Action bubble -->
+        <button onclick="toggleChatWindow()"
+            class="w-14 h-14 bg-brand-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-brand-600 transition glow-hover relative">
+            <i class="fa-solid fa-comments text-xl"></i>
+            <span
+                class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 animate-pulse"></span>
+        </button>
+    </div>
+
+    <!-- Footer Block -->
+    <footer
+        class="bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 py-6 text-center text-xs text-slate-400 mt-auto transition-colors">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>&copy; 2026 FoodieExpress Delivery Inc. Designed and programmed as an Engineering Capstone.</p>
+            <div class="flex gap-4">
+                <a href="#" onclick="switchTab('developer')" class="hover:text-brand-500">System Architecture</a>
+                <a href="#" onclick="switchTab('tracker')" class="hover:text-brand-500">Tracking Engine</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+       JAVASCRIPT APPLICATION MOTOR
+       ========================================== -->
+    <script>
+        // State storage variables
+        let fullMenu = [];
+        let currentCart = {};
+        let activePromoCode = null;
+        let appliedDiscount = 0.00;
+        const baseDeliveryCharge = 4.00;
+        let categoryFilter = 'all';
+
+        // Tracking polling interval reference
+        let trackingIntervalRef = null;
+
+        // Document Load Init
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchMenuCatalog();
+
+            // Load saved preferences if any
+            if (localStorage.getItem('theme-dark') === 'true') {
+                document.documentElement.classList.add('dark');
+                updateThemeIcon();
+            }
+        });
+
+        // ==========================================
+        // BACKEND COMMUNICATION API calls
+        // ==========================================
+
+        async function fetchMenuCatalog() {
+            try {
+                const response = await fetch('/api/menu');
+                const result = await response.json();
+                if (result.success) {
+                    fullMenu = result.data;
+                    renderMenuGrid();
+                }
+            } catch (err) {
+                showToast("Error retrieving food list from API server.", "error");
+                console.error(err);
+            }
+        }
+
+        // Render food cards
+        function renderMenuGrid() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+
+            const query = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = fullMenu.filter(item => {
+                const matchesCategory = (categoryFilter === 'all' || item.category === categoryFilter);
+                const matchesSearch = item.name.toLowerCase().includes(query) || item.description.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+          <div class="col-span-full text-center py-12 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-4xl mb-2 text-slate-300"></i>
+            <p class="font-bold text-sm">No dishes matched your query</p>
+            <p class="text-xs">Try searching for other terms or resetting categories.</p>
+          </div>
+        `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all flex flex-col group';
+
+                itemCard.innerHTML = `
+          <!-- Graphic section -->
+          <div class="relative h-44 overflow-hidden bg-slate-100">
+            <img src="Rs.{item.image}" alt="Rs.{item.name}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            
+            <!-- Veg status tag -->
+            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-md dark:bg-slate-900/95 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm text-[10px] font-bold">
+              <span class="w-2.5 h-2.5 rounded-full Rs.{item.is_veg ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+              Rs.{item.is_veg ? 'VEG' : 'NON-VEG'}
+            </div>
+
+            <!-- Prep Time badge -->
+            <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[10px] font-black tracking-wide">
+              <i class="fa-solid fa-clock text-amber-400 mr-1"></i>Rs.{item.prep_time}
+            </div>
+          </div>
+
+          <!-- Text description segment -->
+          <div class="p-5 space-y-3 flex-grow flex flex-col">
+            <div class="flex justify-between items-start gap-1">
+              <h4 class="font-extrabold text-slate-900 dark:text-white leading-tight hover:text-brand-500 transition cursor-pointer text-sm" onclick="showDishDetails(Rs.{item.id})">Rs.{item.name}</h4>
+              <div class="flex items-center text-xs font-black text-amber-500">
+                <i class="fa-solid fa-star text-xs mr-0.5"></i> Rs.{item.rating}
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 dark:text-slate-400 line-clamp-2 leading-relaxed">Rs.{item.description}</p>
+            
+            <!-- Price and Buy Action -->
+            <div class="flex items-center justify-between mt-auto pt-2">
+              <span class="text-base font-black text-slate-900 dark:text-white">Rs.Rs.{item.price.toFixed(2)}</span>
+              <button onclick="addToCart(Rs.{item.id})" class="bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs px-4 py-2 rounded-xl transition flex items-center gap-1.5 glow-hover">
+                <i class="fa-solid fa-plus text-[10px]"></i> Add To Cart
+              </button>
+            </div>
+          </div>
+        `;
+                grid.appendChild(itemCard);
+            });
+        }
+
+        // Filter by categorizations
+        function setCategoryFilter(category) {
+            categoryFilter = category;
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-500', 'text-white');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+            });
+
+            // Highlight target button
+            event.target.classList.remove('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+            event.target.classList.add('bg-brand-500', 'text-white');
+
+            renderMenuGrid();
+        }
+
+        function filterMenu() {
+            renderMenuGrid();
+        }
+
+        // ==========================================
+        // VOICE SEARCH MECHANICS (SPEECH TO TEXT)
+        // ==========================================
+        function startVoiceSearch() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("Speech recognition not supported in your browser. Try Google Chrome.", "warning");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const voiceIcon = document.getElementById('voice-icon');
+            const voiceBtn = document.getElementById('voice-btn');
+
+            recognition.onstart = () => {
+                voiceIcon.className = "fa-solid fa-microphone-lines text-red-500 animate-pulse";
+                voiceBtn.classList.add('bg-red-50', 'dark:bg-red-900/20');
+                showToast("Listening... Speak a dish name now!", "info");
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Error:", event.error);
+                showToast("Voice Capture failed. Try again.", "error");
+                resetVoiceUI();
+            };
+
+            recognition.onend = () => {
+                resetVoiceUI();
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const cleanedText = transcript.trim().replace(/\.Rs./, ""); // strip trailing periods
+                document.getElementById('search-input').value = cleanedText;
+                showToast(`Searching for: "Rs.{cleanedText}"`, "success");
+                renderMenuGrid();
+            };
+
+            recognition.start();
+
+            function resetVoiceUI() {
+                voiceIcon.className = "fa-solid fa-microphone text-base";
+                voiceBtn.classList.remove('bg-red-50', 'dark:bg-red-900/20');
+            }
+        }
+
+        // ==========================================
+        // INTERACTIVE SHOPPING CART STATE CONTROLLER
+        // ==========================================
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            drawer.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function addToCart(id) {
+            const product = fullMenu.find(item => item.id === id);
+            if (!product) return;
+
+            if (currentCart[id]) {
+                currentCart[id].quantity += 1;
+            } else {
+                currentCart[id] = {
+                    product: product,
+                    quantity: 1
+                };
+            }
+
+            calculateCartTotals();
+            showToast(`Rs.{product.name} added to cart!`, "success");
+        }
+
+        function modifyCartQty(id, change) {
+            if (!currentCart[id]) return;
+
+            currentCart[id].quantity += change;
+            if (currentCart[id].quantity <= 0) {
+                delete currentCart[id];
+            }
+
+            calculateCartTotals();
+        }
+
+        async function applyPromoCode() {
+            const codeInput = document.getElementById('promo-input').value.toUpperCase().trim();
+            const subtotal = getCartSubtotal();
+
+            if (subtotal === 0) {
+                showToast("Cart is empty! Add items first.", "warning");
+                return;
+            }
+
+            if (!codeInput) {
+                showToast("Please enter a code to apply", "warning");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/promo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: codeInput, subtotal: subtotal })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    activePromoCode = codeInput;
+                    appliedDiscount = result.discount;
+                    showToast(result.message, "success");
+                    calculateCartTotals();
+                } else {
+                    showToast(result.message, "error");
+                }
+            } catch (err) {
+                showToast("Failed to validate promo code.", "error");
+            }
+        }
+
+        function getCartSubtotal() {
+            let sub = 0;
+            Object.values(currentCart).forEach(item => {
+                sub += item.product.price * item.quantity;
+            });
+            return sub;
+        }
+
+        function calculateCartTotals() {
+            const subtotal = getCartSubtotal();
+            const cartBadge = document.getElementById('cart-badge');
+            const cartBtnTotal = document.getElementById('cart-btn-total');
+            const totalItems = Object.values(currentCart).reduce((acc, current) => acc + current.quantity, 0);
+
+            cartBadge.innerText = totalItems;
+            cartBtnTotal.innerText = `Rs.Rs.{subtotal.toFixed(2)}`;
+
+            // Update calculations panel
+            document.getElementById('cart-subtotal').innerText = `Rs.Rs.{subtotal.toFixed(2)}`;
+
+            if (activePromoCode && subtotal > 0) {
+                // Simple recalculation client side as backup
+                document.getElementById('promo-discount-row').style.display = 'flex';
+                document.getElementById('cart-discount').innerText = `-Rs.Rs.{appliedDiscount.toFixed(2)}`;
+            } else {
+                document.getElementById('promo-discount-row').style.display = 'none';
+                appliedDiscount = 0.00;
+                activePromoCode = null;
+            }
+
+            const deliveryCharge = subtotal > 0 ? baseDeliveryCharge : 0.00;
+            document.getElementById('cart-delivery').innerText = `Rs.Rs.{deliveryCharge.toFixed(2)}`;
+
+            const grandTotal = Math.max(0, (subtotal - appliedDiscount) + deliveryCharge);
+            document.getElementById('cart-total').innerText = `Rs.Rs.{grandTotal.toFixed(2)}`;
+
+            // Button State
+            const checkoutBtn = document.getElementById('checkout-trigger-btn');
+            checkoutBtn.disabled = totalItems === 0;
+
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+
+            const itemsArray = Object.values(currentCart);
+
+            if (itemsArray.length === 0) {
+                container.innerHTML = `
+          <div class="text-center py-20 text-slate-400 space-y-2">
+            <i class="fa-solid fa-basket-shopping text-6xl text-slate-200 dark:text-slate-700"></i>
+            <p class="font-bold text-sm">Your basket is feeling empty</p>
+            <p class="text-xs text-slate-400">Browse dishes on the menu grid to fill it with delicious treats!</p>
+          </div>
+        `;
+                return;
+            }
+
+            itemsArray.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "flex items-center gap-4 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/60";
+                row.innerHTML = `
+          <img src="Rs.{item.product.image}" class="w-12 h-12 rounded-xl object-cover shrink-0" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=100&q=80'">
+          <div class="flex-grow">
+            <h5 class="text-xs font-black line-clamp-1">Rs.{item.product.name}</h5>
+            <p class="text-[10px] text-slate-400">Rs.Rs.{item.product.price.toFixed(2)} each</p>
+          </div>
+          <div class="flex items-center gap-2 bg-white dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
+            <button onclick="modifyCartQty(Rs.{item.product.id}, -1)" class="w-5 h-5 text-xs flex items-center justify-center font-bold hover:bg-slate-100 dark:hover:bg-slate-700 rounded">-</button>
+            <span class="text-xs font-bold w-4 text-center">Rs.{item.quantity}</span>
+            <button onclick="modifyCartQty(Rs.{item.product.id}, 1)" class="w-5 h-5 text-xs flex items-center justify-center font-bold hover:bg-slate-100 dark:hover:bg-slate-700 rounded">+</button>
+          </div>
+        `;
+                container.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // CHECKOUT LOGIC FLOW (CUSTOM MODALS)
+        // ==========================================
+        function openCheckoutModal() {
+            // Toggle sidebar drawer close
+            toggleCartDrawer();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function togglePaymentSelection() {
+            const selected = document.querySelector('input[name="payment"]:checked').value;
+            const cardFields = document.getElementById('card-fields');
+            const codLabel = document.getElementById('pay-cod-label');
+            const cardLabel = document.getElementById('pay-card-label');
+
+            if (selected === 'Simulated Card Payment') {
+                cardFields.classList.remove('hidden');
+                cardLabel.classList.add('border-brand-500', 'bg-brand-500/5');
+                codLabel.classList.remove('border-brand-500', 'bg-brand-500/5');
+                codLabel.classList.add('border-slate-200', 'dark:border-slate-700');
+            } else {
+                cardFields.classList.add('hidden');
+                codLabel.classList.add('border-brand-500', 'bg-brand-500/5');
+                cardLabel.classList.remove('border-brand-500', 'bg-brand-500/5');
+                cardLabel.classList.add('border-slate-200', 'dark:border-slate-700');
+            }
+        }
+
+        async function submitNewOrder(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+
+            const orderItems = Object.values(currentCart).map(item => ({
+                id: item.product.id,
+                name: item.product.name,
+                price: item.product.price,
+                quantity: item.quantity
+            }));
+
+            const payload = {
+                items: orderItems,
+                name: name,
+                phone: phone,
+                address: address,
+                payment_method: payment,
+                subtotal: getCartSubtotal(),
+                discount: appliedDiscount,
+                delivery_charge: baseDeliveryCharge,
+                total: Math.max(0, (getCartSubtotal() - appliedDiscount) + baseDeliveryCharge)
+            };
+
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast("Order Placed Successfully! 🎉", "success");
+
+                    // Add Order to Admin Sim Selector dropdown
+                    const selector = document.getElementById('demo-order-select');
+                    const option = document.createElement('option');
+                    option.value = result.order_id;
+                    option.text = `Rs.{result.order_id} - Rs.{name}`;
+                    selector.appendChild(option);
+                    selector.value = result.order_id; // auto select this one for testing
+
+                    // Clear shopping cart state variables
+                    currentCart = {};
+                    calculateCartTotals();
+
+                    // Clear checkout form & Close modal
+                    document.getElementById('checkout-form').reset();
+                    closeCheckoutModal();
+
+                    // Direct customer directly to tracker view
+                    switchTab('tracker');
+                    startVisualTracking(result.order_id);
+                }
+            } catch (err) {
+                showToast("Order failed. Network communication error.", "error");
+                console.error(err);
+            }
+        }
+
+        // ==========================================
+        // TRACKING SYSTEMS & RE-ACTIVES
+        // ==========================================
+        function trackOrderInput() {
+            const rawId = document.getElementById('tracker-search-id').value.toUpperCase().trim();
+            if (!rawId) {
+                showToast("Please enter a valid order ID", "warning");
+                return;
+            }
+            startVisualTracking(rawId);
+        }
+
+        async function startVisualTracking(orderId) {
+            if (trackingIntervalRef) clearInterval(trackingIntervalRef);
+
+            document.getElementById('tracker-empty-state').classList.add('hidden');
+            document.getElementById('tracker-card').classList.remove('hidden');
+            document.getElementById('tracker-search-id').value = orderId;
+
+            await triggerTrackingSync(orderId);
+
+            // Start automatic client status polling updates every 3.5 seconds
+            trackingIntervalRef = setInterval(() => {
+                triggerTrackingSync(orderId);
+            }, 3500);
+        }
+
+        async function triggerTrackingSync(orderId) {
+            try {
+                const response = await fetch(`/api/orders/Rs.{orderId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const order = result.data;
+
+                    // Paint visual parameters
+                    document.getElementById('tracking-order-id').innerText = order.id;
+                    document.getElementById('tracking-grand-total').innerText = `Rs.Rs.{order.total.toFixed(2)}`;
+
+                    // Build summary list inside receipt card
+                    const itemsContainer = document.getElementById('tracking-items-list');
+                    itemsContainer.innerHTML = '';
+                    order.items.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = "flex justify-between py-2 text-xs";
+                        row.innerHTML = `
+              <span class="text-slate-500">Rs.{item.name} <strong class="text-slate-800 dark:text-slate-200 ml-1">xRs.{item.quantity}</strong></span>
+              <span class="font-bold">Rs.Rs.{(item.price * item.quantity).toFixed(2)}</span>
+            `;
+                        itemsContainer.appendChild(row);
+                    });
+
+                    // Update Status UI step indicators
+                    updateStatusTimelineElements(order.status);
+                } else {
+                    showToast("Order tracker sync failed. Code missing.", "error");
+                    clearInterval(trackingIntervalRef);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function updateStatusTimelineElements(status) {
+            const states = ["Order Placed", "Preparing", "Out for Delivery", "Delivered"];
+            const index = states.indexOf(status);
+
+            // Map progress line fill parameters for both mobile & desktop
+            const isMobile = window.innerWidth < 640;
+            const bar = document.getElementById('tracking-bar');
+
+            if (isMobile) {
+                bar.style.width = '100%';
+                bar.style.height = `Rs.{(index / (states.length - 1)) * 100}%`;
+            } else {
+                bar.style.height = '100%';
+                bar.style.width = `Rs.{(index / (states.length - 1)) * 100}%`;
+            }
+
+            // Update color flags of timelines
+            const stepIDs = ['step-placed', 'step-preparing', 'step-transit', 'step-delivered'];
+
+            stepIDs.forEach((id, currentIdx) => {
+                const dot = document.getElementById(`Rs.{id}-dot`);
+                if (currentIdx <= index) {
+                    // Highlight completed states
+                    dot.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-500');
+                    dot.classList.add('bg-brand-500', 'text-white', 'scale-110');
+                } else {
+                    // Normal pending states
+                    dot.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-500');
+                    dot.classList.remove('bg-brand-500', 'text-white', 'scale-110');
+                }
+            });
+
+            // Estimated Delivery Schedule Updates based on stage
+            const etaNode = document.getElementById('tracking-eta');
+            if (status === 'Order Placed') etaNode.innerText = "approx. 35 - 45 Mins";
+            else if (status === 'Preparing') etaNode.innerText = "approx. 20 - 30 Mins";
+            else if (status === 'Out for Delivery') etaNode.innerText = "Arriving in 5 Mins!";
+            else etaNode.innerText = "Delivered safely! Enjoy!";
+        }
+
+        // ==========================================
+        // BACKEND SIMULATOR CONTROL FUNCTIONS
+        // ==========================================
+        async function simulateOrderState(newStatus) {
+            const activeId = document.getElementById('demo-order-select').value;
+            if (!activeId) {
+                showToast("Please place an order first to test simulations", "warning");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/orders/Rs.{activeId}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`Backend updated [Rs.{activeId}] status to: "Rs.{newStatus}"`, "info");
+                    // Instant sync without waiting for client polling clock
+                    triggerTrackingSync(activeId);
+                }
+            } catch (err) {
+                showToast("Simulator network request failed.", "error");
+            }
+        }
+
+        // ==========================================
+        // CHATBOT INTERACTIVE INTERFACES
+        // ==========================================
+        function toggleChatWindow() {
+            const windowNode = document.getElementById('chatbot-window');
+            windowNode.classList.toggle('hidden');
+        }
+
+        async function submitChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add user speech balloon to screen
+            appendChatMessage(text, 'user');
+            input.value = '';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const result = await response.json();
+
+                // Print response
+                setTimeout(() => {
+                    appendChatMessage(result.response, 'bot');
+                }, 300);
+            } catch (err) {
+                appendChatMessage("Sorry, I had trouble talking with our backend servers. Please try again.", 'bot');
+            }
+        }
+
+        function appendChatMessage(messageText, role) {
+            const container = document.getElementById('chatbot-messages');
+            const messageWrap = document.createElement('div');
+            messageWrap.className = `flex gap-2 items-start Rs.{role === 'user' ? 'justify-end' : ''}`;
+
+            const formattedText = messageText.replace(/\n/g, '<br>');
+
+            if (role === 'user') {
+                messageWrap.innerHTML = `
+          <div class="bg-brand-500 text-white p-2.5 rounded-2xl rounded-tr-none max-w-[80%] leading-relaxed">
+            <p>Rs.{formattedText}</p>
+          </div>
+        `;
+            } else {
+                messageWrap.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-[10px]"></i>
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-700 p-2.5 rounded-2xl rounded-tl-none max-w-[80%] leading-relaxed text-slate-800 dark:text-slate-100">
+            <p>Rs.{formattedText}</p>
+          </div>
+        `;
+            }
+
+            container.appendChild(messageWrap);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ==========================================
+        // INTERACTION HELPERS (TABS & THEMINGS)
+        // ==========================================
+        function switchTab(tabId) {
+            // Toggle display of main view containers
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-tracker').classList.add('hidden');
+            document.getElementById('view-developer').classList.add('hidden');
+
+            document.getElementById(`view-Rs.{tabId}`).classList.remove('hidden');
+
+            // Update Nav Indicators
+            const navs = ['home', 'tracker', 'developer'];
+            navs.forEach(navName => {
+                const node = document.getElementById(`nav-Rs.{navName}`);
+                if (node) {
+                    if (navName === tabId) {
+                        node.className = "text-brand-500 border-b-2 border-brand-500 font-bold py-2 text-sm transition";
+                    } else {
+                        node.className = "hover:text-brand-500 transition py-2 border-b-2 border-transparent text-slate-600 dark:text-slate-300 text-sm font-medium";
+                    }
+                }
+            });
+        }
+
+        function toggleDarkMode() {
+            const doc = document.documentElement;
+            doc.classList.toggle('dark');
+            const isDark = doc.classList.contains('dark');
+            localStorage.setItem('theme-dark', isDark);
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const icon = document.getElementById('theme-icon');
+            if (isDark) {
+                icon.className = "fa-solid fa-sun text-lg text-amber-400";
+            } else {
+                icon.className = "fa-solid fa-moon text-lg text-slate-500";
+            }
+        }
+
+        // Beautiful UI Notification replacement for window.alert()
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-emerald-500 text-white',
+                error: 'bg-red-500 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white dark:bg-slate-700'
+            };
+
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-xmark',
+                warning: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `Rs.{colors[type]} p-4 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-bold border border-white/10 pointer-events-auto transition-all duration-300 transform translate-x-12 opacity-0`;
+            toast.innerHTML = `
+        <i class="fa-solid Rs.{icons[type]} text-lg"></i>
+        <span>Rs.{message}</span>
+      `;
+
+            container.appendChild(toast);
+
+            // Trigger slide in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-12', 'opacity-0');
+            }, 50);
+
+            // Auto Dismiss Timer
+            setTimeout(() => {
+                toast.classList.add('translate-x-12', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
